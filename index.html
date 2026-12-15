@@ -91,6 +91,13 @@
   .gc { font-size: 13px; color: #6c6c70; }
   .dem { font-size: 13px; background: #e3f9e9; color: #1a7f37; padding: 4px 9px; border-radius: 10px; white-space: nowrap; font-weight: 600; }
   .dem.chua { background: #efeff4; color: #8e8e93; }
+  .chipXe { height: 44px; border-radius: 22px; padding: 0 14px; border: 0; background: #30d158; color: #000; font-size: 16px; font-weight: 800; white-space: nowrap; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; }
+  .chipXe.trong { background: #ff9f0a; }
+  #batDau .nut.xe { background: #30d158; color: #000; }
+  #batDau .nut.chonXe { background: #1c1c1e; border: 2px solid #30d158; color: #30d158; font-size: 18px; }
+  #mNK button.chinh { background: #30d158; color: #000; }
+  .xeTag { font-size: 13px; background: #fff4d6; color: #8a5a00; padding: 3px 8px; border-radius: 8px; white-space: nowrap; font-weight: 700; display: inline-block; margin-top: 3px; }
+  .ketTra { font-size: 22px; font-weight: 800; color: #1a7f37; }
   .xoa { background: none !important; font-size: 20px !important; min-height: 44px; min-width: 44px; padding: 0 !important; color: #c7c7cc !important; }
 </style>
 </head>
@@ -101,6 +108,7 @@
 <div id="top">
   <div id="thongKe"></div>
   <div style="white-space:nowrap;display:flex;gap:8px">
+    <button id="nutXe" class="chipXe trong" title="Đổi xe">🛒 Chọn xe</button>
     <button id="nutDoiCam" class="tron" hidden title="Đổi camera">🔄</button>
     <button id="nutDen" class="tron" hidden title="Đèn">🔦</button>
   </div>
@@ -117,6 +125,11 @@
   <p id="tomTatPN"></p>
   <button class="nut reel" id="nutQuetReel">▶ TÌM THEO REEL</button>
   <p id="tomTatReel"></p>
+  <button class="nut chonXe" id="nutXe2">🛒 Xe đang quét: (chưa chọn)</button>
+  <button class="nut xe" id="nutQuetXe">▶ QUÉT GHI XE (không cần danh sách)</button>
+  <p>Mọi cuộn quét qua đều được lưu kèm số xe — kể cả khi đang tìm theo PN/Reel.</p>
+  <button class="nut phu" id="nutMoNK">🔍 Tra reel đang ở xe nào</button>
+  <p id="tomTatNK"></p>
   <button class="nut phu" id="nutMoPN">📋 Danh sách PN</button>
   <button class="nut phu" id="nutMoReel">📋 Danh sách Reel</button>
   <p id="loiCam" class="loi"></p>
@@ -126,7 +139,36 @@
     • Bấm <b>Chia sẻ ⬆︎ → Thêm vào MH chính</b> để mở toàn màn hình như app.<br>
     • Tem bị mờ khi để gần: lùi máy ra 15–20 cm hoặc bấm 🔄 đổi camera.
   </div>
-  <p style="font-size:12px;color:#636366">Bản 28/11/2026 — tối ưu iPhone</p>
+  <p style="font-size:12px;color:#636366">Bản 15/12/2026 — lưu cuộn theo xe</p>
+</div>
+
+<!-- ===== Màn tra reel ở xe nào ===== -->
+<div id="mNK" class="man">
+  <h2><span>Tra reel ở xe nào</span><button class="chinh dongMan">✓ Xong</button></h2>
+  <div class="the">
+    <b>Nhập Reel ID hoặc 4–6 số cuối</b>
+    <div class="hang" style="margin-top:8px">
+      <input id="oTra" placeholder="VD: 2384 hoặc RL261121002384" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" enterkeyhint="search">
+      <button id="nutTra" class="chinh">Tra</button>
+    </div>
+    <div id="ketTra" style="margin-top:10px"></div>
+  </div>
+  <div class="the">
+    <b>Dán nhiều reel 1 lúc</b> <span class="gc">(xem cuộn nào đã quét ở xe nào)</span>
+    <textarea id="nhapTra" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="RL261121002384
+RL261103001270 EAN66334901"></textarea>
+    <button id="nutTraNhieu" class="chinh" style="margin-top:8px;width:100%">Tra cả danh sách</button>
+    <div id="ketTraNhieu" style="margin-top:10px"></div>
+  </div>
+  <div class="the">
+    <b>Đã lưu theo xe</b> <span class="gc" id="soNK"></span>
+    <div id="dsXe"></div>
+    <button id="guiNK" class="chinh" style="margin-top:10px;width:100%">📤 Gửi / copy nhật ký (dán Excel)</button>
+  </div>
+  <div class="the">
+    <div class="hang"><button id="xoaHetNK" class="do">Xóa hết nhật ký</button></div>
+    <p class="meo">Mỗi reel chỉ giữ lần quét gần nhất (xe mới đè xe cũ). Lưu tối đa 8000 reel trên máy này.</p>
+  </div>
 </div>
 
 <!-- ===== Màn danh sách PN ===== -->
@@ -205,6 +247,7 @@ RL250912345680 xe 3"></textarea>
 <script>
 // ===== Lưu trữ =====
 const K_DS = "timlieu_pn_ds", K_GAP = "timlieu_pn_gap", K_REEL = "timlieu_reel_ds", K_CHEDO = "timlieu_chedo";
+const K_XE = "timlieu_xe", K_NK = "timlieu_nhatky_xe";
 function docKho(k, md) { try { const v = localStorage.getItem(k); return v === null ? md : JSON.parse(v); } catch(e) { return md; } }
 function ghiKho(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
 
@@ -213,8 +256,25 @@ let danhSach = docKho(K_DS, []);
 let daGap = docKho(K_GAP, {});
 // dsReel: [{reel, ghiChu, thay}] — thay = thời điểm thấy lần đầu (ms), 0 = chưa thấy
 let dsReel = docKho(K_REEL, []);
-let cheDo = docKho(K_CHEDO, "pn"); // "pn" | "reel"
-const luu = () => { ghiKho(K_DS, danhSach); ghiKho(K_GAP, daGap); ghiKho(K_REEL, dsReel); ghiKho(K_CHEDO, cheDo); };
+let cheDo = docKho(K_CHEDO, "pn"); // "pn" | "reel" | "xe"
+// ===== Nhật ký xe: mỗi reel quét qua -> xe nào, lúc nào =====
+let xeHienTai = docKho(K_XE, "");
+// nhatKy: { reel: [xe, thời điểm ms, pn] } — chỉ giữ lần quét gần nhất
+let nhatKy = docKho(K_NK, {});
+const NK_TOI_DA = 8000;
+let henLuuNK = null;
+function luuNK() {
+  clearTimeout(henLuuNK);
+  henLuuNK = setTimeout(() => {
+    const ks = Object.keys(nhatKy);
+    if (ks.length > NK_TOI_DA) { // bỏ bớt reel quét lâu nhất
+      ks.sort((a, b) => nhatKy[a][1] - nhatKy[b][1]).slice(0, ks.length - NK_TOI_DA).forEach(k => delete nhatKy[k]);
+    }
+    ghiKho(K_NK, nhatKy);
+  }, 400);
+}
+window.addEventListener("pagehide", () => { clearTimeout(henLuuNK); ghiKho(K_NK, nhatKy); });
+const luu = () => { ghiKho(K_DS, danhSach); ghiKho(K_GAP, daGap); ghiKho(K_REEL, dsReel); ghiKho(K_CHEDO, cheDo); ghiKho(K_XE, xeHienTai); };
 
 const $ = id => document.getElementById(id);
 const chuan = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -224,6 +284,10 @@ const MAU_REEL = /(?:RL|SR)\d{12}/g;
 const MAU_REEL_1 = /(?:RL|SR)\d{12}/i;
 const MAU_REEL_DUNG = /^(?:RL|SR)\d{12}$/;
 const gioPhut = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+const ngayGioNgan = ms => { const d = new Date(ms), h = n => String(n).padStart(2, "0"); return `${h(d.getDate())}/${h(d.getMonth() + 1)} ${h(d.getHours())}:${h(d.getMinutes())}`; };
+const MAU_PN_LG = /E[A-Z]{2}\d{8}/; // PN dạng EAE65244301 (lấy từ mã vạch hãng nếu có)
+const tenXe = x => x || "(chưa chọn xe)";
+const theXe = r => { const n = nhatKy[r]; return n ? `<span class="xeTag">📍 ${thoat(tenXe(n[0]))} · ${ngayGioNgan(n[1])}</span>` : ""; };
 
 // ----- PN -----
 function tachDongPN(d) {
@@ -266,11 +330,21 @@ function themReel(reel, ghiChu) {
 function veThongKe() {
   const tongGap = Object.values(daGap).reduce((a, b) => a + b.length, 0);
   const reelThay = dsReel.filter(x => x.thay).length;
+  const soNK = Object.keys(nhatKy).length;
+  const soTrongXe = xeHienTai ? Object.values(nhatKy).filter(n => n[0] === xeHienTai).length : 0;
   $("thongKe").innerHTML = cheDo === "pn"
     ? `PN cần tìm: <b>${danhSach.length}</b> · Đã gặp: <b>${tongGap}</b> cuộn`
-    : `Reel đã thấy: <b>${reelThay}</b> / <b>${dsReel.length}</b>`;
-  $("nutCheDo").textContent = cheDo === "pn" ? "🔵 Theo PN ⇄" : "🟣 Theo Reel ⇄";
-  $("nutCheDo").style.setProperty("background", cheDo === "pn" ? "#0a84ff" : "#bf5af2", "important");
+    : cheDo === "reel" ? `Reel đã thấy: <b>${reelThay}</b> / <b>${dsReel.length}</b>`
+    : `Xe này: <b>${soTrongXe}</b> cuộn · Tổng: <b>${soNK}</b>`;
+  const ten = { pn: "🔵 Theo PN ⇄", reel: "🟣 Theo Reel ⇄", xe: "🟢 Ghi xe ⇄" }[cheDo];
+  const mauNut = { pn: "#0a84ff", reel: "#bf5af2", xe: "#30d158" }[cheDo];
+  $("nutCheDo").textContent = ten;
+  $("nutCheDo").style.setProperty("background", mauNut, "important");
+  $("nutCheDo").style.setProperty("color", cheDo === "xe" ? "#000" : "#fff", "important");
+  $("nutXe").textContent = "🛒 " + (xeHienTai || "Chọn xe");
+  $("nutXe").classList.toggle("trong", !xeHienTai);
+  $("nutXe2").textContent = "🛒 Xe đang quét: " + (xeHienTai || "(chưa chọn — bấm để nhập)");
+  $("tomTatNK").textContent = soNK ? `Đã lưu ${soNK} reel trên máy này.` : "Chưa lưu reel nào.";
   $("tomTatPN").textContent = danhSach.length ? `Đang có ${danhSach.length} PN.` : "Chưa có PN nào.";
   $("tomTatReel").textContent = dsReel.length ? `Đang có ${dsReel.length} reel, đã thấy ${reelThay}.` : "Chưa có reel nào.";
 }
@@ -288,11 +362,11 @@ function veDsReel() {
   $("soReel").textContent = `(${dsReel.length} reel · đã thấy ${thay})`;
   // Chưa thấy lên trước, rồi theo mã
   const sx = [...dsReel].sort((a, b) => (!!a.thay - !!b.thay) || a.reel.localeCompare(b.reel));
-  $("dsReel").innerHTML = sx.length ? sx.map(x => `<div class="dong"><div><div class="pn">${x.reel}</div>${x.ghiChu ? `<div class="gc">${thoat(x.ghiChu)}</div>` : ""}</div>
+  $("dsReel").innerHTML = sx.length ? sx.map(x => `<div class="dong"><div><div class="pn">${x.reel}</div>${x.ghiChu ? `<div class="gc">${thoat(x.ghiChu)}</div>` : ""}${theXe(x.reel)}</div>
       <div style="display:flex;align-items:center;gap:4px"><span class="dem ${x.thay ? "" : "chua"}">${x.thay ? "Đã thấy " + gioPhut(x.thay) : "Chưa thấy"}</span><button class="xoa" data-reel="${x.reel}">✕</button></div></div>`
   ).join("") : `<p class="meo">Chưa có reel nào.</p>`;
 }
-const veHet = () => { veThongKe(); veDsPN(); veDsReel(); };
+const veHet = () => { veThongKe(); veDsPN(); veDsReel(); veDsXe(); };
 veHet();
 
 // ===== Mở/đóng màn danh sách =====
@@ -301,7 +375,23 @@ document.querySelectorAll(".dongMan").forEach(b => b.onclick = () => { document.
 $("nutMoPN").onclick = () => moMan("mPN");
 $("nutMoReel").onclick = () => moMan("mReel");
 $("nutDs").onclick = () => moMan(cheDo === "pn" ? "mPN" : "mReel");
-$("nutCheDo").onclick = () => { cheDo = cheDo === "pn" ? "reel" : "pn"; luu(); vuaThay.clear(); veThongKe(); bao("", cheDo === "pn" ? "Đang tìm theo PN" : "Đang tìm theo REEL", ""); };
+$("nutCheDo").onclick = () => {
+  cheDo = { pn: "reel", reel: "xe", xe: "pn" }[cheDo] || "pn";
+  luu(); vuaThay.clear(); veThongKe();
+  bao("", { pn: "Đang tìm theo PN", reel: "Đang tìm theo REEL", xe: "Đang GHI XE: " + tenXe(xeHienTai) }[cheDo], cheDo === "xe" ? "quét lần lượt từng cuộn trên xe" : "");
+};
+
+// ===== Chọn xe =====
+function chonXe() {
+  const v = window.prompt("Đang quét xe nào? (VD: Xe 3, L4-1, RTS 2)", xeHienTai);
+  if (v === null) return;
+  xeHienTai = v.trim().slice(0, 30);
+  luu(); vuaThay.clear(); veHet();
+  if (dangQuet) bao("", "🛒 " + tenXe(xeHienTai), "cuộn quét từ giờ sẽ lưu vào xe này");
+}
+$("nutXe").onclick = chonXe;
+$("nutXe2").onclick = chonXe;
+$("nutMoNK").onclick = () => moMan("mNK");
 
 function nhayDo(el) { el.style.borderColor = "#d93025"; setTimeout(() => el.style.borderColor = "", 800); }
 
@@ -380,6 +470,57 @@ async function guiVanBan(vb, nut) {
 $("guiPN").onclick = () => guiVanBan(vanBanPN(), $("guiPN"));
 $("guiReel").onclick = () => guiVanBan(vanBanReel(), $("guiReel"));
 
+// ===== Màn tra reel ở xe nào =====
+function timTrongNK(tu) {
+  const q = chuan(tu); if (q.length < 3) return [];
+  return Object.keys(nhatKy).filter(r => MAU_REEL_DUNG.test(q) ? r === q : r.endsWith(q))
+    .sort((a, b) => nhatKy[b][1] - nhatKy[a][1]);
+}
+function dongNK(r) {
+  const n = nhatKy[r];
+  return `<div class="dong"><div><div class="pn">${r.slice(0, -4)}<span style="color:#c00000">${r.slice(-4)}</span></div>${n[2] ? `<div class="gc">${n[2]}</div>` : ""}</div>
+    <div style="text-align:right"><div class="ketTra">🛒 ${thoat(tenXe(n[0]))}</div><div class="gc">${ngayGioNgan(n[1])}</div></div></div>`;
+}
+$("nutTra").onclick = () => {
+  const kq = timTrongNK($("oTra").value);
+  $("ketTra").innerHTML = !chuan($("oTra").value) ? "" : kq.length ? kq.slice(0, 30).map(dongNK).join("")
+    : `<p class="meo" style="color:#d93025">Chưa quét cuộn này ở xe nào.</p>`;
+};
+$("oTra").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("nutTra").click(); } });
+$("oTra").addEventListener("input", () => { if (chuan($("oTra").value).length >= 4) $("nutTra").click(); });
+let ketTraNhieu = [];
+$("nutTraNhieu").onclick = () => {
+  const reels = [...new Set($("nhapTra").value.split(/\r?\n/).map(tachDongReel).filter(Boolean).map(x => x.reel))];
+  if (!reels.length) { nhayDo($("nhapTra")); return; }
+  ketTraNhieu = reels.map(r => [r, nhatKy[r]]);
+  const co = ketTraNhieu.filter(x => x[1]), khong = ketTraNhieu.filter(x => !x[1]);
+  $("ketTraNhieu").innerHTML = `<p><b>Có ở xe: ${co.length}</b> · Chưa quét: ${khong.length}</p>` +
+    co.sort((a, b) => tenXe(a[1][0]).localeCompare(tenXe(b[1][0]))).map(x => dongNK(x[0])).join("") +
+    (khong.length ? `<p class="meo" style="margin-top:8px">Chưa quét: ${khong.map(x => x[0].slice(-4)).join(", ")}</p>` : "") +
+    `<button id="guiTraNhieu" class="chinh" style="margin-top:8px;width:100%">📤 Gửi kết quả tra</button>`;
+  $("guiTraNhieu").onclick = () => guiVanBan([`TRA REEL Ở XE (${ngayGio()})`,
+    ...ketTraNhieu.map(x => x[0] + "\t" + (x[1] ? tenXe(x[1][0]) + "\t" + ngayGioNgan(x[1][1]) : "CHƯA QUÉT"))].join("\n"), $("guiTraNhieu"));
+};
+function veDsXe() {
+  const nhom = {};
+  Object.values(nhatKy).forEach(n => { const k = tenXe(n[0]); (nhom[k] = nhom[k] || { so: 0, moi: 0 }); nhom[k].so++; nhom[k].moi = Math.max(nhom[k].moi, n[1]); });
+  const ks = Object.keys(nhom).sort((a, b) => nhom[b].moi - nhom[a].moi);
+  $("soNK").textContent = `(${Object.keys(nhatKy).length} reel · ${ks.length} xe)`;
+  $("dsXe").innerHTML = ks.length ? ks.map(k => `<div class="dong"><div><div class="pn">🛒 ${thoat(k)}</div><div class="gc">quét gần nhất ${ngayGioNgan(nhom[k].moi)}</div></div>
+    <div style="display:flex;align-items:center;gap:4px"><span class="dem">${nhom[k].so} cuộn</span><button class="xoa" data-xe="${thoat(k)}">✕</button></div></div>`).join("")
+    : `<p class="meo">Chưa lưu cuộn nào. Chọn xe rồi bấm "QUÉT GHI XE".</p>`;
+}
+$("dsXe").addEventListener("click", e => {
+  const k = e.target.dataset && e.target.dataset.xe; if (k === undefined) return;
+  if (!confirm("Xóa nhật ký của " + k + "?")) return;
+  Object.keys(nhatKy).forEach(r => { if (tenXe(nhatKy[r][0]) === k) delete nhatKy[r]; });
+  ghiKho(K_NK, nhatKy); veHet();
+});
+$("guiNK").onclick = () => {
+  const ks = Object.keys(nhatKy).sort((a, b) => tenXe(nhatKy[a][0]).localeCompare(tenXe(nhatKy[b][0])) || a.localeCompare(b));
+  guiVanBan(["Reel ID\tXe\tThời gian\tPN", ...ks.map(r => [r, tenXe(nhatKy[r][0]), ngayGioNgan(nhatKy[r][1]), nhatKy[r][2]].join("\t"))].join("\n"), $("guiNK"));
+};
+
 // Nút xóa hết: bấm 2 lần mới xóa
 function nutXoa2Lan(id, nhan, lam) {
   let chac = false;
@@ -390,6 +531,7 @@ function nutXoa2Lan(id, nhan, lam) {
 }
 nutXoa2Lan("xoaHetPN", "Xóa hết PN", () => { danhSach = []; daGap = {}; });
 nutXoa2Lan("xoaHetReel", "Xóa hết Reel", () => { dsReel = []; });
+nutXoa2Lan("xoaHetNK", "Xóa hết nhật ký", () => { nhatKy = {}; ghiKho(K_NK, nhatKy); });
 
 // ===== Âm thanh =====
 let ac = null;
@@ -412,6 +554,7 @@ async function batDau(cd) {
   cheDo = cd; luu(); veThongKe();
   if (cd === "pn" && !danhSach.length) { moMan("mPN"); return; }
   if (cd === "reel" && !dsReel.length) { moMan("mReel"); return; }
+  if (cd === "xe" && !xeHienTai) { chonXe(); if (!xeHienTai) return; }
   if (dangQuet) { $("batDau").style.display = "none"; return; }
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); } catch(e) {}
   try {
@@ -464,6 +607,7 @@ async function chuanBiZXing() {
 }
 $("nutQuetPN").onclick = () => batDau("pn");
 $("nutQuetReel").onclick = () => batDau("reel");
+$("nutQuetXe").onclick = () => batDau("xe");
 
 const laIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 if (laIOS) $("meoIOS").hidden = false;
@@ -600,6 +744,34 @@ function xuLyReel(cacMa, gop) {
   }
 }
 
+// Ghi mọi Reel ID đọc được vào nhật ký xe. Trả về danh sách reel lần đầu vào xe hiện tại
+function ghiNhatKy(gop) {
+  const reels = [...new Set(gop.match(MAU_REEL) || [])];
+  if (!reels.length) return [];
+  const pn = (gop.replace(MAU_REEL, "|").match(MAU_PN_LG) || [""])[0];
+  const now = Date.now(), moi = [];
+  reels.forEach(r => {
+    const cu = nhatKy[r];
+    if (!cu || cu[0] !== xeHienTai) moi.push(r);
+    nhatKy[r] = [xeHienTai, now, pn || (cu && cu[2]) || ""];
+  });
+  luuNK();
+  return moi;
+}
+
+// ----- Chế độ ghi xe -----
+function xuLyXe(gop, moi) {
+  const reels = [...new Set(gop.match(MAU_REEL) || [])];
+  if (!reels.length) { bao("khong", "Chưa đọc được Reel ID", "đưa mã Reel trên tem vào khung"); return; }
+  veThongKe();
+  if (moi.length) {
+    bao("co", "✓ Lưu " + reels.map(r => r.slice(-4)).join(", "), "→ " + tenXe(xeHienTai));
+    bip(1500, .08); nhayManHinh();
+  } else {
+    bao("", "Đã lưu rồi · " + reels[0].slice(-4), "→ " + tenXe(xeHienTai));
+  }
+}
+
 function xuLy(cacMa) {
   if (!cacMa.length) return;
   const gop = cacMa.map(chuan).join("|");
@@ -608,7 +780,9 @@ function xuLy(cacMa) {
   if (vuaThay.has(khoa) && now - vuaThay.get(khoa) < 2500) return;
   vuaThay.set(khoa, now);
   if (vuaThay.size > 300) for (const [k, t] of vuaThay) if (now - t > 5000) vuaThay.delete(k);
+  const moiLuu = ghiNhatKy(gop);
   if (cheDo === "reel") xuLyReel(cacMa, gop);
+  else if (cheDo === "xe") xuLyXe(gop, moiLuu);
   else xuLyPN(cacMa, gop, (gop.match(MAU_REEL) || [])[0] || "");
 }
 
