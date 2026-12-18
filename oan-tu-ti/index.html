@@ -8,7 +8,12 @@
 <style>
 :root{color-scheme:light dark;--nen:light-dark(#d7261e,#3a0b08);--the:light-dark(#fff6dc,#1f0806);--chu:light-dark(#2a0d08,#fff1d6);--vang:#ffc928;--mo:light-dark(#7a4a3a,#c9a58f);--o:light-dark(#ffe9a8,#3b1510)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:var(--nen);isolation:isolate;color:var(--chu);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+/* Ảnh nền: lớp cố định phía sau, phủ màu đỏ để chữ vẫn dễ đọc */
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body::before{background:url(nen.jpg) center 20%/cover no-repeat}
+body::after{background:light-dark(rgba(215,38,30,.4),rgba(58,11,8,.7))}
+h1{text-shadow:0 3px 0 #7a120d}
 button,input{font:inherit}button{cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--vang);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -29,6 +34,12 @@ input{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px solid
 #dsNguoi{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
 #dsNguoi li{display:flex;justify-content:space-between;gap:8px;background:var(--o);border-radius:12px;padding:8px 12px}
 #dsNguoi li.off{opacity:.45}
+.av{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;background:var(--vang);color:#2a0d08;display:inline-grid;place-items:center;font-weight:900;border:2px solid var(--chu)}
+.ten{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+.kq .av{width:52px;height:52px;margin:0 auto 4px;display:grid}
+.dongAnh{display:flex;align-items:center;gap:12px;margin-top:4px}
+.dongAnh .av{width:56px;height:56px;font-size:22px}
+label.nut2{display:inline-flex;align-items:center;margin:0;font-weight:500;cursor:pointer}
 #dsNguoi b{font-weight:900}
 .tt{font-size:13px;color:var(--mo)}
 .tt.xong{color:#1f8a3a;font-weight:700}
@@ -64,6 +75,9 @@ input{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px solid
   <h2 id="tieuDeSanh">Vào chơi</h2>
   <label for="oTen">Tên của bạn</label>
   <input id="oTen" maxlength="20" autocomplete="nickname" placeholder="VD: Thái">
+  <label>Ảnh đại diện (không bắt buộc)</label>
+  <div class="dongAnh"><span id="xemAnh"></span><label class="nut2" for="oAnh">Chọn ảnh</label><button class="nut2 an" id="nutBoAnh" type="button">Bỏ ảnh</button></div>
+  <input type="file" id="oAnh" accept="image/*" class="an">
   <div class="hang" id="hangMoi">
     <button class="nut" id="nutTao">Tạo phòng mới</button>
   </div>
@@ -78,7 +92,8 @@ input{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px solid
   <section class="the">
     <div class="dau">
       <div><span class="nho">Mã phòng</span><div class="ma" id="hienMa"></div></div>
-      <button class="nut" id="nutMoi">Copy link mời</button>
+      <div class="dongAnh" style="margin:0"><label class="nut2" for="oAnh2">Đổi ảnh</label><button class="nut" id="nutMoi">Copy link mời</button></div>
+      <input type="file" id="oAnh2" accept="image/*" class="an">
     </div>
     <div id="oLink" class="nho an" style="margin-top:8px;overflow-wrap:anywhere"></div>
     <ul id="dsNguoi"></ul>
@@ -132,6 +147,45 @@ const hien = (id, co) => $(id).classList.toggle('an', !co);
 const baoLoi = s => { $('loi').textContent = s; };
 const luuTen = t => { try { localStorage.setItem('ott_ten', t); } catch (e) {} };
 const docTen = () => { try { return localStorage.getItem('ott_ten') || ''; } catch (e) { return ''; } };
+
+// ---- Ảnh đại diện ----
+const CO_ANH = 80; // px, ảnh vuông sau khi nén
+const hopLeAnh = s => typeof s === 'string' && s.length < 20000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+const anhDaiDien = n => (n && hopLeAnh(n.anh))
+  ? `<img class="av" src="${n.anh}" alt="">`
+  : `<span class="av" aria-hidden="true">${thoat(String((n && n.ten) || '?').trim().charAt(0).toUpperCase() || '?')}</span>`;
+let anhToi = (() => { try { const a = localStorage.getItem('ott_anh'); return hopLeAnh(a) ? a : null; } catch (e) { return null; } })();
+function nenAnh(tep) {
+  return new Promise((ok, loi) => {
+    if (!tep || !/^image\//.test(tep.type)) return loi(new Error('File này không phải ảnh.'));
+    const url = URL.createObjectURL(tep), hinh = new Image();
+    hinh.onload = () => {
+      const canh = Math.min(hinh.naturalWidth, hinh.naturalHeight);
+      const c = document.createElement('canvas'); c.width = c.height = CO_ANH;
+      c.getContext('2d').drawImage(hinh, (hinh.naturalWidth - canh) / 2, (hinh.naturalHeight - canh) / 2, canh, canh, 0, 0, CO_ANH, CO_ANH);
+      URL.revokeObjectURL(url);
+      const kq = c.toDataURL('image/jpeg', 0.72);
+      hopLeAnh(kq) ? ok(kq) : loi(new Error('Không nén được ảnh.'));
+    };
+    hinh.onerror = () => { URL.revokeObjectURL(url); loi(new Error('Không đọc được ảnh này.')); };
+    hinh.src = url;
+  });
+}
+function veAnhSanh() {
+  $('xemAnh').innerHTML = anhDaiDien({ anh: anhToi, ten: $('oTen').value || '?' });
+  hien('nutBoAnh', !!anhToi);
+}
+async function datAnh(a) {
+  anhToi = a;
+  try { a ? localStorage.setItem('ott_anh', a) : localStorage.removeItem('ott_anh'); } catch (e) {}
+  veAnhSanh();
+  if (refToi) { try { await refToi.update({ anh: a || null }); } catch (e) { alert('Lỗi lưu ảnh: ' + e.message); } }
+}
+async function chonTep(e) {
+  const tep = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!tep) return;
+  try { await datAnh(await nenAnh(tep)); } catch (er) { baoLoi(er.message); alert(er.message); }
+}
 
 let db, uid = null, ma = null, refPhong = null, refToi = null;
 let thongTin = {}, nguoi = {}, henGioLat = null, henGioXoa = null, dangKetNoi = false;
@@ -188,7 +242,7 @@ async function vaoPhong(maMoi, taoMoi) {
     }
     ma = maMoi; refPhong = rp; refToi = rp.child('nguoi/' + uid);
     const cu = (await refToi.get()).val();
-    await refToi.update({ ten: tenToi, online: true, vao_luc: cu && cu.vao_luc ? cu.vao_luc : firebase.database.ServerValue.TIMESTAMP });
+    await refToi.update({ ten: tenToi, anh: anhToi || null, online: true, vao_luc: cu && cu.vao_luc ? cu.vao_luc : firebase.database.ServerValue.TIMESTAMP });
 
     // Giữ trạng thái online, tự tắt khi mất mạng/đóng trang
     const refKetNoi = db.ref('.info/connected');
@@ -259,13 +313,13 @@ function ve() {
   $('dsNguoi').innerHTML = tatCa.map(([id, n]) => {
     let tt = 'Đã rời';
     if (n.online) tt = lat ? '' : (n.van_chon === van && n.chon ? 'Đã chọn' : 'Đang nghĩ…');
-    return `<li class="${n.online ? '' : 'off'}"><b>${thoat(n.ten)}${id === uid ? ' (bạn)' : ''}</b><span class="tt ${tt === 'Đã chọn' ? 'xong' : ''}">${tt}</span></li>`;
+    return `<li class="${n.online ? '' : 'off'}"><b class="ten">${anhDaiDien(n)}${thoat(n.ten)}${id === uid ? ' (bạn)' : ''}</b><span class="tt ${tt === 'Đã chọn' ? 'xong' : ''}">${tt}</span></li>`;
   }).join('');
 
   // Kết quả lật bài
   const kq = lat && thongTin.ket_qua ? thongTin.ket_qua : null;
   $('ketQua').innerHTML = kq ? Object.entries(kq).map(([id, k]) =>
-    `<div class="kq">${HINH[k.chon] || ''}<b>${thoat(k.ten)}${id === uid ? ' (bạn)' : ''}</b><span class="nho">${TEN[k.chon] || ''} · +${k.cong | 0}</span></div>`).join('') : '';
+    `<div class="kq">${anhDaiDien(nguoi[id] || k)}${HINH[k.chon] || ''}<b>${thoat(k.ten)}${id === uid ? ' (bạn)' : ''}</b><span class="nho">${TEN[k.chon] || ''} · +${k.cong | 0}</span></div>`).join('') : '';
 
   // Thông báo
   const tb = $('thongBao'); tb.className = '';
@@ -295,7 +349,7 @@ function ve() {
     .map(([id, n]) => ({ id, ten: n.ten, d: diem[id] | 0 })).sort((a, b) => b.d - a.d);
   const max = Math.max(1, ...hang.map(h => h.d));
   $('bangDiem').innerHTML = hang.map((h, i) =>
-    `<li><b>${i + 1}</b><span>${thoat(h.ten)}${h.id === uid ? ' (bạn)' : ''}</span><b>${h.d}</b><span class="vach" style="width:${(h.d / max) * 100}%"></span></li>`).join('');
+    `<li><b>${i + 1}</b><span class="ten">${anhDaiDien(nguoi[h.id] || h)}${thoat(h.ten)}${h.id === uid ? ' (bạn)' : ''}</span><b>${h.d}</b><span class="vach" style="width:${(h.d / max) * 100}%"></span></li>`).join('');
 }
 
 function chon(k) {
@@ -319,6 +373,11 @@ $('nutVao').addEventListener('click', () => vaoPhong($('oMa').value.trim().toUpp
 $('oMa').addEventListener('keydown', e => { if (e.key === 'Enter') $('nutVao').click(); });
 $('nutChon').addEventListener('click', e => { const b = e.target.closest('button'); if (b) chon(b.dataset.k); });
 $('nutRoi').addEventListener('click', roiPhong);
+$('oAnh').addEventListener('change', chonTep);
+$('oAnh2').addEventListener('change', chonTep);
+$('nutBoAnh').addEventListener('click', () => datAnh(null));
+$('oTen').addEventListener('input', () => { if (!anhToi) veAnhSanh(); });
+veAnhSanh();
 $('nutMoi').addEventListener('click', async () => {
   const link = location.origin + location.pathname + '?p=' + ma;
   try { await navigator.clipboard.writeText(link); $('nutMoi').textContent = 'Đã copy!'; setTimeout(() => $('nutMoi').textContent = 'Copy link mời', 1500); }
