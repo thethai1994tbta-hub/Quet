@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oẳn tù tì online</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--nen:light-dark(#d7261e,#3a0b08);--the:light-dark(#fff6dc,#1f0806);--chu:light-dark(#2a0d08,#fff1d6);--vang:#ffc928;--mo:light-dark(#7a4a3a,#c9a58f);--o:light-dark(#ffe9a8,#3b1510)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--vang);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{margin:0 0 14px;font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:900;color:var(--vang);text-align:center}
+.the{background:var(--the);border-radius:24px;padding:18px;box-shadow:0 10px 0 rgba(0,0,0,.25);margin-bottom:16px}
+.an{display:none!important}
+h2{margin:0 0 10px;font-size:20px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--chu);background:var(--o);color:var(--chu)}
+.nut{background:var(--vang);color:#2a0d08;border:0;border-radius:14px;padding:12px 18px;font-weight:900;min-height:48px;box-shadow:0 4px 0 #b8860b}
+.nut2{background:none;color:var(--chu);border:2px solid var(--chu);border-radius:12px;padding:8px 14px;min-height:44px}
+.hang{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}
+.hang>*{flex:1 1 140px}
+#loi{color:#d7261e;font-weight:700;min-height:24px;margin-top:8px}
+.dau{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ma{font-size:28px;font-weight:900;letter-spacing:.08em}
+#dsNguoi{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+#dsNguoi li{display:flex;justify-content:space-between;gap:8px;background:var(--o);border-radius:12px;padding:8px 12px}
+#dsNguoi li.off{opacity:.45}
+#dsNguoi b{font-weight:900}
+.tt{font-size:13px;color:var(--mo)}
+.tt.xong{color:#1f8a3a;font-weight:700}
+#thongBao{text-align:center;font-size:22px;font-weight:900;min-height:36px;margin:8px 0}
+#thongBao.thang{color:#1f8a3a}#thongBao.thua{color:#d7261e}
+#ketQua{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:12px}
+.kq{background:var(--o);border-radius:16px;padding:8px;text-align:center;animation:lat .35s ease-out}
+.kq svg{width:70%;height:auto;display:block;margin:0 auto}
+.kq b{display:block;overflow-wrap:anywhere}
+@keyframes lat{from{transform:scale(.6);opacity:0}}
+.chon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chon button{background:var(--vang);color:#2a0d08;border:3px solid transparent;border-radius:18px;padding:10px 4px 8px;font-weight:700;box-shadow:0 5px 0 #b8860b}
+.chon button[aria-pressed=true]{border-color:var(--chu);transform:translateY(3px);box-shadow:0 2px 0 #b8860b}
+.chon button:disabled{opacity:.45;cursor:default}
+.chon svg{width:56px;height:56px;display:block;margin:0 auto 2px}
+#bangDiem{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+#bangDiem li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center}
+#bangDiem .vach{height:8px;background:var(--vang);border-radius:4px;grid-column:2/4}
+.nho{font-size:13px;color:var(--mo)}
+#huongDan code{background:var(--o);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Oẳn tù tì</h1>
+
+<section class="the an" id="huongDan">
+  <h2>Chưa cài Firebase</h2>
+  <p>Mở file <code>index.html</code>, tìm <code>CAU_HINH_FIREBASE</code> rồi dán cấu hình Firebase của bạn vào.</p>
+</section>
+
+<section class="the an" id="manSanh">
+  <h2 id="tieuDeSanh">Vào chơi</h2>
+  <label for="oTen">Tên của bạn</label>
+  <input id="oTen" maxlength="20" autocomplete="nickname" placeholder="VD: Thái">
+  <div class="hang" id="hangMoi">
+    <button class="nut" id="nutTao">Tạo phòng mới</button>
+  </div>
+  <div class="hang">
+    <div><label for="oMa">Hoặc nhập mã phòng</label><input id="oMa" maxlength="8" autocapitalize="characters" placeholder="VD: K7PQ2"></div>
+    <button class="nut" id="nutVao">Vào phòng</button>
+  </div>
+  <div id="loi" role="alert"></div>
+</section>
+
+<div id="manPhong" class="an">
+  <section class="the">
+    <div class="dau">
+      <div><span class="nho">Mã phòng</span><div class="ma" id="hienMa"></div></div>
+      <button class="nut" id="nutMoi">Copy link mời</button>
+    </div>
+    <div id="oLink" class="nho an" style="margin-top:8px;overflow-wrap:anywhere"></div>
+    <ul id="dsNguoi"></ul>
+  </section>
+
+  <section class="the">
+    <div id="ketQua"></div>
+    <div id="thongBao" aria-live="polite"></div>
+    <div class="chon" id="nutChon"></div>
+  </section>
+
+  <section class="the">
+    <div class="dau"><h2>Bảng điểm</h2><button class="nut2" id="nutXoaDiem">Xoá điểm</button></div>
+    <p class="nho" style="margin:0 0 8px">Mỗi ván, thắng được 1 người thì +1 điểm.</p>
+    <ul id="bangDiem"></ul>
+    <div class="hang"><button class="nut2" id="nutRoi">Rời phòng</button></div>
+  </section>
+</div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// ====== DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY ======
+const CAU_HINH_FIREBASE = {
+  apiKey: "AIzaSyDfA-G0GKiIE6vzHTmTcB8VwI_RUDz3Rn4",
+  authDomain: "oan-tu-ti-thai.firebaseapp.com",
+  databaseURL: "https://oan-tu-ti-thai-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "oan-tu-ti-thai",
+  appId: "1:604203022694:web:2500075db6655d54c3b0a7"
+};
+// ====================================================
+
+{
+const $ = id => document.getElementById(id);
+const DS = ['bua', 'keo', 'bao'];
+const TEN = { bua: 'Búa', keo: 'Kéo', bao: 'Bao' };
+const THANG = { bua: 'keo', keo: 'bao', bao: 'bua' }; // khoá thắng giá trị
+const VIEN = '#2a0d08', DA = '#f6c08f';
+const HINH = {
+  bua: `<svg viewBox="0 0 100 100"><g fill="${DA}" stroke="${VIEN}" stroke-width="4" stroke-linejoin="round"><path d="M22 40q0-12 12-12h34q14 0 14 16v22q0 16-16 16H40q-18 0-18-18z"/><path d="M34 28v20M48 28v20M62 28v20" fill="none"/><path d="M22 56q-8 0-8 10t10 10h10"/></g></svg>`,
+  keo: `<svg viewBox="0 0 100 100"><g fill="${DA}" stroke="${VIEN}" stroke-width="4" stroke-linejoin="round"><rect x="30" y="6" width="14" height="48" rx="7" transform="rotate(-12 37 54)"/><rect x="52" y="6" width="14" height="48" rx="7" transform="rotate(12 59 54)"/><path d="M24 54q0-8 10-8h34q12 0 12 14v14q0 18-18 18H42q-18 0-18-18z"/><path d="M40 60h28M40 72h26" fill="none"/></g></svg>`,
+  bao: `<svg viewBox="0 0 100 100"><g fill="${DA}" stroke="${VIEN}" stroke-width="4" stroke-linejoin="round"><rect x="24" y="14" width="12" height="44" rx="6"/><rect x="38" y="6" width="12" height="50" rx="6"/><rect x="52" y="8" width="12" height="48" rx="6"/><rect x="66" y="16" width="12" height="42" rx="6"/><path d="M8 56q4-8 12-2l6 6V50h52v22q0 22-22 22H44q-14 0-22-12z"/></g></svg>`
+};
+const THOI_GIAN_LAT = 4000; // ms hiện kết quả trước ván mới
+const KY_TU_MA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+const thoat = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hien = (id, co) => $(id).classList.toggle('an', !co);
+const baoLoi = s => { $('loi').textContent = s; };
+const luuTen = t => { try { localStorage.setItem('ott_ten', t); } catch (e) {} };
+const docTen = () => { try { return localStorage.getItem('ott_ten') || ''; } catch (e) { return ''; } };
+
+let db, uid = null, ma = null, refPhong = null, refToi = null;
+let thongTin = {}, nguoi = {}, henGioLat = null, henGioXoa = null, dangKetNoi = false;
+const huyNghe = [];
+
+// ---- Khởi động ----
+if (!window.firebase || CAU_HINH_FIREBASE.apiKey === 'DAN_VAO_DAY') {
+  hien('huongDan', true);
+} else {
+  firebase.initializeApp(CAU_HINH_FIREBASE);
+  db = firebase.database();
+  $('oTen').value = docTen();
+  const maTuLink = (new URLSearchParams(location.search).get('p') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (maTuLink) {
+    $('oMa').value = maTuLink;
+    $('tieuDeSanh').textContent = 'Vào phòng ' + maTuLink;
+    hien('hangMoi', false);
+  }
+  hien('manSanh', true);
+  firebase.auth().onAuthStateChanged(u => { uid = u ? u.uid : null; });
+  firebase.auth().signInAnonymously().catch(e => baoLoi('Không đăng nhập được Firebase: ' + e.message));
+}
+
+$('nutChon').innerHTML = DS.map(k => `<button data-k="${k}" aria-pressed="false">${HINH[k]}${TEN[k]}</button>`).join('');
+
+function taoMa() {
+  let s = '';
+  const so = crypto.getRandomValues(new Uint32Array(5));
+  for (const x of so) s += KY_TU_MA[x % KY_TU_MA.length];
+  return s;
+}
+
+async function choDangNhap() {
+  for (let i = 0; i < 100 && !uid; i++) await new Promise(r => setTimeout(r, 100));
+  if (!uid) throw new Error('Chưa đăng nhập được, kiểm tra mạng rồi thử lại.');
+}
+
+async function vaoPhong(maMoi, taoMoi) {
+  if (dangKetNoi) return;
+  const tenToi = $('oTen').value.trim();
+  if (!tenToi) { baoLoi('Nhập tên trước đã.'); $('oTen').focus(); return; }
+  if (!/^[A-Z0-9]{4,8}$/.test(maMoi)) { baoLoi('Mã phòng không đúng.'); return; }
+  dangKetNoi = true; baoLoi('Đang kết nối…');
+  try {
+    await choDangNhap();
+    luuTen(tenToi);
+    const rp = db.ref('phong/' + maMoi);
+    const tt = await rp.child('thongtin').get();
+    if (!tt.exists()) {
+      if (!taoMoi) throw new Error('Không có phòng ' + maMoi + '.');
+      await rp.child('thongtin').set({ van: 1, trang_thai: 'chon', tao_luc: firebase.database.ServerValue.TIMESTAMP });
+    }
+    ma = maMoi; refPhong = rp; refToi = rp.child('nguoi/' + uid);
+    const cu = (await refToi.get()).val();
+    await refToi.update({ ten: tenToi, online: true, vao_luc: cu && cu.vao_luc ? cu.vao_luc : firebase.database.ServerValue.TIMESTAMP });
+
+    // Giữ trạng thái online, tự tắt khi mất mạng/đóng trang
+    const refKetNoi = db.ref('.info/connected');
+    const ngheKetNoi = s => { if (s.val() === true && refToi) { refToi.child('online').onDisconnect().set(false); refToi.child('online').set(true); } };
+    refKetNoi.on('value', ngheKetNoi); huyNghe.push(() => refKetNoi.off('value', ngheKetNoi));
+
+    const ngheTT = s => { thongTin = s.val() || {}; ve(); trongTai(); };
+    const ngheNguoi = s => { nguoi = s.val() || {}; ve(); trongTai(); };
+    rp.child('thongtin').on('value', ngheTT); huyNghe.push(() => rp.child('thongtin').off('value', ngheTT));
+    rp.child('nguoi').on('value', ngheNguoi); huyNghe.push(() => rp.child('nguoi').off('value', ngheNguoi));
+
+    history.replaceState(null, '', location.pathname + '?p=' + ma);
+    $('hienMa').textContent = ma;
+    baoLoi('');
+    hien('manSanh', false); hien('manPhong', true);
+  } catch (e) {
+    baoLoi(e.message || 'Lỗi kết nối.');
+  } finally { dangKetNoi = false; }
+}
+
+function danhSachOnline() {
+  return Object.entries(nguoi).filter(([, n]) => n && n.online)
+    .sort((a, b) => (a[1].vao_luc || 0) - (b[1].vao_luc || 0) || (a[0] < b[0] ? -1 : 1));
+}
+
+// Người vào phòng sớm nhất đang online làm "trọng tài": lật bài, tính điểm, sang ván
+function trongTai() {
+  if (!refPhong) return;
+  const on = danhSachOnline();
+  if (!on.length || on[0][0] !== uid) return;
+  const van = thongTin.van;
+  if (thongTin.trang_thai === 'chon' && on.length >= 2 && on.every(([, n]) => n.van_chon === van && DS.includes(n.chon))) {
+    refPhong.child('thongtin').transaction(t => {
+      if (!t || t.van !== van || t.trang_thai !== 'chon') return;
+      const kq = {};
+      on.forEach(([id, n]) => { kq[id] = { ten: n.ten, chon: n.chon, cong: 0 }; });
+      t.diem = t.diem || {};
+      for (const a in kq) {
+        for (const b in kq) if (a !== b && THANG[kq[a].chon] === kq[b].chon) kq[a].cong++;
+        t.diem[a] = (t.diem[a] || 0) + kq[a].cong;
+      }
+      t.ket_qua = kq; t.trang_thai = 'lat';
+      return t;
+    });
+  }
+  if (thongTin.trang_thai === 'lat' && !henGioLat) {
+    henGioLat = setTimeout(() => {
+      henGioLat = null;
+      refPhong && refPhong.child('thongtin').transaction(t => {
+        if (!t || t.van !== van || t.trang_thai !== 'lat') return;
+        t.van = van + 1; t.trang_thai = 'chon'; t.ket_qua = null;
+        return t;
+      });
+    }, THOI_GIAN_LAT);
+  }
+}
+
+function ve() {
+  if (!refPhong) return;
+  const van = thongTin.van, lat = thongTin.trang_thai === 'lat';
+  const on = danhSachOnline();
+  const toi = nguoi[uid] || {};
+  const daChon = toi.van_chon === van && DS.includes(toi.chon);
+
+  // Danh sách người chơi
+  const tatCa = Object.entries(nguoi).filter(([, n]) => n && n.ten)
+    .sort((a, b) => (b[1].online - a[1].online) || ((a[1].vao_luc || 0) - (b[1].vao_luc || 0)));
+  $('dsNguoi').innerHTML = tatCa.map(([id, n]) => {
+    let tt = 'Đã rời';
+    if (n.online) tt = lat ? '' : (n.van_chon === van && n.chon ? 'Đã chọn' : 'Đang nghĩ…');
+    return `<li class="${n.online ? '' : 'off'}"><b>${thoat(n.ten)}${id === uid ? ' (bạn)' : ''}</b><span class="tt ${tt === 'Đã chọn' ? 'xong' : ''}">${tt}</span></li>`;
+  }).join('');
+
+  // Kết quả lật bài
+  const kq = lat && thongTin.ket_qua ? thongTin.ket_qua : null;
+  $('ketQua').innerHTML = kq ? Object.entries(kq).map(([id, k]) =>
+    `<div class="kq">${HINH[k.chon] || ''}<b>${thoat(k.ten)}${id === uid ? ' (bạn)' : ''}</b><span class="nho">${TEN[k.chon] || ''} · +${k.cong | 0}</span></div>`).join('') : '';
+
+  // Thông báo
+  const tb = $('thongBao'); tb.className = '';
+  if (kq) {
+    const cuaToi = kq[uid], soNguoi = Object.keys(kq).length;
+    if (!cuaToi) tb.textContent = `Ván ${van} — bạn chưa chơi ván này`;
+    else if (soNguoi === 2) {
+      const doi = Object.entries(kq).find(([id]) => id !== uid)[1];
+      if (cuaToi.chon === doi.chon) tb.textContent = 'Hoà!';
+      else if (cuaToi.cong > 0) { tb.textContent = 'Bạn thắng!'; tb.className = 'thang'; }
+      else { tb.textContent = 'Bạn thua…'; tb.className = 'thua'; }
+    } else if (Object.values(kq).every(k => k.cong === 0)) tb.textContent = 'Hoà cả làng!';
+    else { tb.textContent = `Bạn +${cuaToi.cong} điểm`; tb.className = cuaToi.cong > 0 ? 'thang' : 'thua'; }
+  } else if (on.length < 2) tb.textContent = 'Chờ thêm người vào phòng…';
+  else if (daChon) tb.textContent = `Ván ${van}: đã ra ${TEN[toi.chon]}, chờ mọi người…`;
+  else tb.textContent = `Ván ${van} — oẳn tù tì, ra cái gì?`;
+
+  // Nút chọn
+  document.querySelectorAll('#nutChon button').forEach(b => {
+    b.disabled = lat;
+    b.setAttribute('aria-pressed', String(daChon && toi.chon === b.dataset.k));
+  });
+
+  // Bảng điểm
+  const diem = thongTin.diem || {};
+  const hang = Object.entries(nguoi).filter(([, n]) => n && n.ten)
+    .map(([id, n]) => ({ id, ten: n.ten, d: diem[id] | 0 })).sort((a, b) => b.d - a.d);
+  const max = Math.max(1, ...hang.map(h => h.d));
+  $('bangDiem').innerHTML = hang.map((h, i) =>
+    `<li><b>${i + 1}</b><span>${thoat(h.ten)}${h.id === uid ? ' (bạn)' : ''}</span><b>${h.d}</b><span class="vach" style="width:${(h.d / max) * 100}%"></span></li>`).join('');
+}
+
+function chon(k) {
+  if (!refToi || thongTin.trang_thai !== 'chon' || !DS.includes(k)) return;
+  refToi.update({ chon: k, van_chon: thongTin.van }).catch(e => alert('Lỗi: ' + e.message));
+}
+
+async function roiPhong() {
+  huyNghe.splice(0).forEach(f => f());
+  clearTimeout(henGioLat); henGioLat = null;
+  if (refToi) { try { await refToi.child('online').onDisconnect().cancel(); await refToi.child('online').set(false); } catch (e) {} }
+  refPhong = refToi = ma = null; thongTin = {}; nguoi = {};
+  history.replaceState(null, '', location.pathname);
+  $('tieuDeSanh').textContent = 'Vào chơi'; hien('hangMoi', true); $('oMa').value = '';
+  hien('manPhong', false); hien('manSanh', true);
+}
+
+// ---- Sự kiện ----
+$('nutTao').addEventListener('click', () => vaoPhong(taoMa(), true));
+$('nutVao').addEventListener('click', () => vaoPhong($('oMa').value.trim().toUpperCase(), false));
+$('oMa').addEventListener('keydown', e => { if (e.key === 'Enter') $('nutVao').click(); });
+$('nutChon').addEventListener('click', e => { const b = e.target.closest('button'); if (b) chon(b.dataset.k); });
+$('nutRoi').addEventListener('click', roiPhong);
+$('nutMoi').addEventListener('click', async () => {
+  const link = location.origin + location.pathname + '?p=' + ma;
+  try { await navigator.clipboard.writeText(link); $('nutMoi').textContent = 'Đã copy!'; setTimeout(() => $('nutMoi').textContent = 'Copy link mời', 1500); }
+  catch (e) { $('oLink').textContent = link; hien('oLink', true); }
+});
+$('nutXoaDiem').addEventListener('click', () => {
+  const b = $('nutXoaDiem');
+  if (!henGioXoa) { b.textContent = 'Bấm lần nữa để xoá'; henGioXoa = setTimeout(() => { henGioXoa = null; b.textContent = 'Xoá điểm'; }, 3000); return; }
+  clearTimeout(henGioXoa); henGioXoa = null; b.textContent = 'Xoá điểm';
+  refPhong && refPhong.child('thongtin/diem').remove();
+});
+}
+</script>
+</body>
+</html>
