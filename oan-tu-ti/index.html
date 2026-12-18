@@ -152,7 +152,9 @@ if (!window.firebase || CAU_HINH_FIREBASE.apiKey === 'DAN_VAO_DAY') {
   }
   hien('manSanh', true);
   firebase.auth().onAuthStateChanged(u => { uid = u ? u.uid : null; });
-  firebase.auth().signInAnonymously().catch(e => baoLoi('Không đăng nhập được Firebase: ' + e.message));
+  // Mỗi tab là một người chơi riêng (tải lại trang vẫn giữ người chơi cũ)
+  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION)
+    .then(() => firebase.auth().signInAnonymously()).catch(e => baoLoi('Không đăng nhập được Firebase: ' + e.message));
 }
 
 $('nutChon').innerHTML = DS.map(k => `<button data-k="${k}" aria-pressed="false">${HINH[k]}${TEN[k]}</button>`).join('');
